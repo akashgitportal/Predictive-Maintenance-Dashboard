@@ -1,0 +1,582 @@
+[
+  {
+    "timestamp": "2026-06-21T14:00:11.461303",
+    "overall_drift": true,
+    "drifted_sensors": [
+      "s11"
+    ],
+    "total_sensors": 14,
+    "drift_count": 1,
+    "threshold_used": 0.15,
+    "sensor_detail": {
+      "s2": {
+        "training_mean": 642.6809,
+        "incoming_mean": 642.3283,
+        "shift_pct": 10.62,
+        "drifted": false
+      },
+      "s3": {
+        "training_mean": 1590.5231,
+        "incoming_mean": 1587.5583,
+        "shift_pct": 6.46,
+        "drifted": false
+      },
+      "s4": {
+        "training_mean": 1408.9338,
+        "incoming_mean": 1400.1073,
+        "shift_pct": 14.9,
+        "drifted": false
+      },
+      "s7": {
+        "training_mean": 553.3677,
+        "incoming_mean": 554.1057,
+        "shift_pct": 11.88,
+        "drifted": false
+      },
+      "s8": {
+        "training_mean": 2388.0967,
+        "incoming_mean": 2388.0623,
+        "shift_pct": 5.2,
+        "drifted": false
+      },
+      "s9": {
+        "training_mean": 9065.2429,
+        "incoming_mean": 9049.6417,
+        "shift_pct": 7.0,
+        "drifted": false
+      },
+      "s11": {
+        "training_mean": 47.5412,
+        "incoming_mean": 47.2827,
+        "shift_pct": 15.39,
+        "drifted": true
+      },
+      "s12": {
+        "training_mean": 521.4135,
+        "incoming_mean": 522.062,
+        "shift_pct": 13.83,
+        "drifted": false
+      },
+      "s13": {
+        "training_mean": 2388.0962,
+        "incoming_mean": 2388.0467,
+        "shift_pct": 7.28,
+        "drifted": false
+      },
+      "s14": {
+        "training_mean": 8143.7527,
+        "incoming_mean": 8132.6313,
+        "shift_pct": 5.74,
+        "drifted": false
+      },
+      "s15": {
+        "training_mean": 8.4421,
+        "incoming_mean": 8.4116,
+        "shift_pct": 11.75,
+        "drifted": false
+      },
+      "s17": {
+        "training_mean": 393.2107,
+        "incoming_mean": 391.9333,
+        "shift_pct": 10.64,
+        "drifted": false
+      },
+      "s20": {
+        "training_mean": 38.8163,
+        "incoming_mean": 38.9727,
+        "shift_pct": 12.12,
+        "drifted": false
+      },
+      "s21": {
+        "training_mean": 23.2897,
+        "incoming_mean": 23.3855,
+        "shift_pct": 13.22,
+        "drifted": false
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-21T14:00:11.474819",
+    "overall_drift": true,
+    "drifted_sensors": [
+      "s3",
+      "s4",
+      "s11"
+    ],
+    "total_sensors": 14,
+    "drift_count": 3,
+    "threshold_used": 0.15,
+    "sensor_detail": {
+      "s2": {
+        "training_mean": 642.6809,
+        "incoming_mean": 642.3283,
+        "shift_pct": 10.62,
+        "drifted": false
+      },
+      "s3": {
+        "training_mean": 1590.5231,
+        "incoming_mean": 2222.5817,
+        "shift_pct": 1377.93,
+        "drifted": true
+      },
+      "s4": {
+        "training_mean": 1408.9338,
+        "incoming_mean": 1820.1395,
+        "shift_pct": 694.14,
+        "drifted": true
+      },
+      "s7": {
+        "training_mean": 553.3677,
+        "incoming_mean": 554.1057,
+        "shift_pct": 11.88,
+        "drifted": false
+      },
+      "s8": {
+        "training_mean": 2388.0967,
+        "incoming_mean": 2388.0623,
+        "shift_pct": 5.2,
+        "drifted": false
+      },
+      "s9": {
+        "training_mean": 9065.2429,
+        "incoming_mean": 9049.6417,
+        "shift_pct": 7.0,
+        "drifted": false
+      },
+      "s11": {
+        "training_mean": 47.5412,
+        "incoming_mean": 47.2827,
+        "shift_pct": 15.39,
+        "drifted": true
+      },
+      "s12": {
+        "training_mean": 521.4135,
+        "incoming_mean": 522.062,
+        "shift_pct": 13.83,
+        "drifted": false
+      },
+      "s13": {
+        "training_mean": 2388.0962,
+        "incoming_mean": 2388.0467,
+        "shift_pct": 7.28,
+        "drifted": false
+      },
+      "s14": {
+        "training_mean": 8143.7527,
+        "incoming_mean": 8132.6313,
+        "shift_pct": 5.74,
+        "drifted": false
+      },
+      "s15": {
+        "training_mean": 8.4421,
+        "incoming_mean": 8.4116,
+        "shift_pct": 11.75,
+        "drifted": false
+      },
+      "s17": {
+        "training_mean": 393.2107,
+        "incoming_mean": 391.9333,
+        "shift_pct": 10.64,
+        "drifted": false
+      },
+      "s20": {
+        "training_mean": 38.8163,
+        "incoming_mean": 38.9727,
+        "shift_pct": 12.12,
+        "drifted": false
+      },
+      "s21": {
+        "training_mean": 23.2897,
+        "incoming_mean": 23.3855,
+        "shift_pct": 13.22,
+        "drifted": false
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-21T14:12:24.306716",
+    "overall_drift": false,
+    "drifted_sensors": [],
+    "total_sensors": 14,
+    "drift_count": 0,
+    "threshold_used": 0.2,
+    "sensor_detail": {
+      "s2": {
+        "training_mean": 642.6809,
+        "incoming_mean": 642.3283,
+        "shift_pct": 10.62,
+        "drifted": false
+      },
+      "s3": {
+        "training_mean": 1590.5231,
+        "incoming_mean": 1587.5583,
+        "shift_pct": 6.46,
+        "drifted": false
+      },
+      "s4": {
+        "training_mean": 1408.9338,
+        "incoming_mean": 1400.1073,
+        "shift_pct": 14.9,
+        "drifted": false
+      },
+      "s7": {
+        "training_mean": 553.3677,
+        "incoming_mean": 554.1057,
+        "shift_pct": 11.88,
+        "drifted": false
+      },
+      "s8": {
+        "training_mean": 2388.0967,
+        "incoming_mean": 2388.0623,
+        "shift_pct": 5.2,
+        "drifted": false
+      },
+      "s9": {
+        "training_mean": 9065.2429,
+        "incoming_mean": 9049.6417,
+        "shift_pct": 7.0,
+        "drifted": false
+      },
+      "s11": {
+        "training_mean": 47.5412,
+        "incoming_mean": 47.2827,
+        "shift_pct": 15.39,
+        "drifted": false
+      },
+      "s12": {
+        "training_mean": 521.4135,
+        "incoming_mean": 522.062,
+        "shift_pct": 13.83,
+        "drifted": false
+      },
+      "s13": {
+        "training_mean": 2388.0962,
+        "incoming_mean": 2388.0467,
+        "shift_pct": 7.28,
+        "drifted": false
+      },
+      "s14": {
+        "training_mean": 8143.7527,
+        "incoming_mean": 8132.6313,
+        "shift_pct": 5.74,
+        "drifted": false
+      },
+      "s15": {
+        "training_mean": 8.4421,
+        "incoming_mean": 8.4116,
+        "shift_pct": 0.0,
+        "drifted": false,
+        "note": "skipped \u2014 range too tight"
+      },
+      "s17": {
+        "training_mean": 393.2107,
+        "incoming_mean": 391.9333,
+        "shift_pct": 10.64,
+        "drifted": false
+      },
+      "s20": {
+        "training_mean": 38.8163,
+        "incoming_mean": 38.9727,
+        "shift_pct": 12.12,
+        "drifted": false
+      },
+      "s21": {
+        "training_mean": 23.2897,
+        "incoming_mean": 23.3855,
+        "shift_pct": 13.22,
+        "drifted": false
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-21T14:12:24.323076",
+    "overall_drift": true,
+    "drifted_sensors": [
+      "s3",
+      "s4"
+    ],
+    "total_sensors": 14,
+    "drift_count": 2,
+    "threshold_used": 0.2,
+    "sensor_detail": {
+      "s2": {
+        "training_mean": 642.6809,
+        "incoming_mean": 642.3283,
+        "shift_pct": 10.62,
+        "drifted": false
+      },
+      "s3": {
+        "training_mean": 1590.5231,
+        "incoming_mean": 2222.5817,
+        "shift_pct": 1377.93,
+        "drifted": true
+      },
+      "s4": {
+        "training_mean": 1408.9338,
+        "incoming_mean": 1820.1395,
+        "shift_pct": 694.14,
+        "drifted": true
+      },
+      "s7": {
+        "training_mean": 553.3677,
+        "incoming_mean": 554.1057,
+        "shift_pct": 11.88,
+        "drifted": false
+      },
+      "s8": {
+        "training_mean": 2388.0967,
+        "incoming_mean": 2388.0623,
+        "shift_pct": 5.2,
+        "drifted": false
+      },
+      "s9": {
+        "training_mean": 9065.2429,
+        "incoming_mean": 9049.6417,
+        "shift_pct": 7.0,
+        "drifted": false
+      },
+      "s11": {
+        "training_mean": 47.5412,
+        "incoming_mean": 47.2827,
+        "shift_pct": 15.39,
+        "drifted": false
+      },
+      "s12": {
+        "training_mean": 521.4135,
+        "incoming_mean": 522.062,
+        "shift_pct": 13.83,
+        "drifted": false
+      },
+      "s13": {
+        "training_mean": 2388.0962,
+        "incoming_mean": 2388.0467,
+        "shift_pct": 7.28,
+        "drifted": false
+      },
+      "s14": {
+        "training_mean": 8143.7527,
+        "incoming_mean": 8132.6313,
+        "shift_pct": 5.74,
+        "drifted": false
+      },
+      "s15": {
+        "training_mean": 8.4421,
+        "incoming_mean": 8.4116,
+        "shift_pct": 0.0,
+        "drifted": false,
+        "note": "skipped \u2014 range too tight"
+      },
+      "s17": {
+        "training_mean": 393.2107,
+        "incoming_mean": 391.9333,
+        "shift_pct": 10.64,
+        "drifted": false
+      },
+      "s20": {
+        "training_mean": 38.8163,
+        "incoming_mean": 38.9727,
+        "shift_pct": 12.12,
+        "drifted": false
+      },
+      "s21": {
+        "training_mean": 23.2897,
+        "incoming_mean": 23.3855,
+        "shift_pct": 13.22,
+        "drifted": false
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-21T14:43:33.635394",
+    "overall_drift": false,
+    "drifted_sensors": [],
+    "total_sensors": 14,
+    "drift_count": 0,
+    "threshold_used": 0.2,
+    "sensor_detail": {
+      "s2": {
+        "training_mean": 642.6809,
+        "incoming_mean": 642.3283,
+        "shift_pct": 10.62,
+        "drifted": false
+      },
+      "s3": {
+        "training_mean": 1590.5231,
+        "incoming_mean": 1587.5583,
+        "shift_pct": 6.46,
+        "drifted": false
+      },
+      "s4": {
+        "training_mean": 1408.9338,
+        "incoming_mean": 1400.1073,
+        "shift_pct": 14.9,
+        "drifted": false
+      },
+      "s7": {
+        "training_mean": 553.3677,
+        "incoming_mean": 554.1057,
+        "shift_pct": 11.88,
+        "drifted": false
+      },
+      "s8": {
+        "training_mean": 2388.0967,
+        "incoming_mean": 2388.0623,
+        "shift_pct": 5.2,
+        "drifted": false
+      },
+      "s9": {
+        "training_mean": 9065.2429,
+        "incoming_mean": 9049.6417,
+        "shift_pct": 7.0,
+        "drifted": false
+      },
+      "s11": {
+        "training_mean": 47.5412,
+        "incoming_mean": 47.2827,
+        "shift_pct": 15.39,
+        "drifted": false
+      },
+      "s12": {
+        "training_mean": 521.4135,
+        "incoming_mean": 522.062,
+        "shift_pct": 13.83,
+        "drifted": false
+      },
+      "s13": {
+        "training_mean": 2388.0962,
+        "incoming_mean": 2388.0467,
+        "shift_pct": 7.28,
+        "drifted": false
+      },
+      "s14": {
+        "training_mean": 8143.7527,
+        "incoming_mean": 8132.6313,
+        "shift_pct": 5.74,
+        "drifted": false
+      },
+      "s15": {
+        "training_mean": 8.4421,
+        "incoming_mean": 8.4116,
+        "shift_pct": 0.0,
+        "drifted": false,
+        "note": "skipped \u2014 range too tight"
+      },
+      "s17": {
+        "training_mean": 393.2107,
+        "incoming_mean": 391.9333,
+        "shift_pct": 10.64,
+        "drifted": false
+      },
+      "s20": {
+        "training_mean": 38.8163,
+        "incoming_mean": 38.9727,
+        "shift_pct": 12.12,
+        "drifted": false
+      },
+      "s21": {
+        "training_mean": 23.2897,
+        "incoming_mean": 23.3855,
+        "shift_pct": 13.22,
+        "drifted": false
+      }
+    }
+  },
+  {
+    "timestamp": "2026-06-21T14:44:06.120527",
+    "overall_drift": true,
+    "drifted_sensors": [
+      "s3",
+      "s4"
+    ],
+    "total_sensors": 14,
+    "drift_count": 2,
+    "threshold_used": 0.2,
+    "sensor_detail": {
+      "s2": {
+        "training_mean": 642.6809,
+        "incoming_mean": 642.3283,
+        "shift_pct": 10.62,
+        "drifted": false
+      },
+      "s3": {
+        "training_mean": 1590.5231,
+        "incoming_mean": 2222.5817,
+        "shift_pct": 1377.93,
+        "drifted": true
+      },
+      "s4": {
+        "training_mean": 1408.9338,
+        "incoming_mean": 1820.1395,
+        "shift_pct": 694.14,
+        "drifted": true
+      },
+      "s7": {
+        "training_mean": 553.3677,
+        "incoming_mean": 554.1057,
+        "shift_pct": 11.88,
+        "drifted": false
+      },
+      "s8": {
+        "training_mean": 2388.0967,
+        "incoming_mean": 2388.0623,
+        "shift_pct": 5.2,
+        "drifted": false
+      },
+      "s9": {
+        "training_mean": 9065.2429,
+        "incoming_mean": 9049.6417,
+        "shift_pct": 7.0,
+        "drifted": false
+      },
+      "s11": {
+        "training_mean": 47.5412,
+        "incoming_mean": 47.2827,
+        "shift_pct": 15.39,
+        "drifted": false
+      },
+      "s12": {
+        "training_mean": 521.4135,
+        "incoming_mean": 522.062,
+        "shift_pct": 13.83,
+        "drifted": false
+      },
+      "s13": {
+        "training_mean": 2388.0962,
+        "incoming_mean": 2388.0467,
+        "shift_pct": 7.28,
+        "drifted": false
+      },
+      "s14": {
+        "training_mean": 8143.7527,
+        "incoming_mean": 8132.6313,
+        "shift_pct": 5.74,
+        "drifted": false
+      },
+      "s15": {
+        "training_mean": 8.4421,
+        "incoming_mean": 8.4116,
+        "shift_pct": 0.0,
+        "drifted": false,
+        "note": "skipped \u2014 range too tight"
+      },
+      "s17": {
+        "training_mean": 393.2107,
+        "incoming_mean": 391.9333,
+        "shift_pct": 10.64,
+        "drifted": false
+      },
+      "s20": {
+        "training_mean": 38.8163,
+        "incoming_mean": 38.9727,
+        "shift_pct": 12.12,
+        "drifted": false
+      },
+      "s21": {
+        "training_mean": 23.2897,
+        "incoming_mean": 23.3855,
+        "shift_pct": 13.22,
+        "drifted": false
+      }
+    }
+  }
+]

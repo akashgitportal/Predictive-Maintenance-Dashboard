@@ -1,0 +1,9 @@
+{
+  "roc_auc": 0.9968,
+  "true_negatives": 3394,
+  "false_positives": 56,
+  "false_negatives": 39,
+  "true_positives": 581,
+  "recall_near_failure": 0.9371,
+  "precision_near_failure": 0.9121
+}
