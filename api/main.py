@@ -8,6 +8,7 @@ import os
 
 from src.predict import predict_health, live_sensors
 from src.monitor import check_drift, get_drift_history
+from src.simulate import get_engine_history, FLEET_PROFILES
 
 # ── App setup ──────────────────────────────────────────────────────────────────
 app = FastAPI(
@@ -133,29 +134,23 @@ def get_model_metrics():
 @app.get("/demo/{engine_id}")
 def demo_predict(engine_id: str, cycles: int = 30):
     """
-    Demo endpoint — pulls real engine data from the dataset
-    and runs a prediction. Use engine_id like 'early' or 'late'
-    to simulate healthy vs critical states.
-
-    Example:
-      GET /demo/early?cycles=30  → healthy engine
-      GET /demo/late?cycles=30   → near-failure engine
+    Simulated real-time prediction for a named engine.
+    Generates fresh realistic sensor data on every call —
+    simulating a live sensor stream from physical hardware.
     """
-    import pandas as pd
-    from src.preprocess import load_data, drop_dead_sensors
+    if engine_id not in FLEET_PROFILES:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Engine '{engine_id}' not found. Available: {list(FLEET_PROFILES.keys())}"
+        )
 
-    df = load_data()
-    df = drop_dead_sensors(df)
-    engine = df[df['unit'] == 1]
+    # generate fresh synthetic sensor data — new random values every call
+    history = get_engine_history(engine_id, cycles=cycles)
+    result  = predict_health(history)
 
-    if engine_id == "late":
-        history = engine.tail(cycles)[live_sensors].to_dict('records')
-    else:
-        history = engine.head(cycles)[live_sensors].to_dict('records')
-
-    result = predict_health(history)
     return {
-        "engine_id" : engine_id,
+        "engine_id"  : engine_id,
+        "data_source": "simulated_realtime",
         **result
     }
 from src.monitor import check_drift, get_drift_history

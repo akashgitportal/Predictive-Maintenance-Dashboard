@@ -3,591 +3,462 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Predictive Maintenance Dashboard</title>
+<title>Predictive Maintenance — Live Fleet</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  /* ── Reset & base ───────────────────────────────────────────────── */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg        : #0f1117;
-    --surface   : #1a1d27;
-    --border    : #2a2d3e;
-    --text      : #e2e8f0;
-    --muted     : #8892a4;
-    --green     : #22c55e;
-    --yellow    : #f59e0b;
-    --red       : #ef4444;
-    --blue      : #3b82f6;
-    --purple    : #8b5cf6;
-    --radius    : 12px;
+    --bg:#0f1117; --surface:#1a1d27; --border:#2a2d3e; --text:#e2e8f0;
+    --muted:#8892a4; --green:#22c55e; --yellow:#f59e0b; --red:#ef4444;
+    --blue:#3b82f6; --gray:#6b7280; --radius:12px;
   }
+  body { background:var(--bg); color:var(--text);
+    font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; padding:24px; }
 
-  body {
-    background : var(--bg);
-    color      : var(--text);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    min-height : 100vh;
-    padding    : 24px;
-  }
+  /* Header */
+  .header { display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+  .header h1 { font-size:1.6rem; font-weight:700; }
+  .header p { color:var(--muted); font-size:0.875rem; margin-top:4px; }
+  .controls { display:flex; gap:10px; align-items:center; }
+  .btn { background:var(--surface); border:1px solid var(--border);
+    color:var(--text); padding:8px 16px; border-radius:8px; cursor:pointer;
+    font-size:0.85rem; font-weight:600; transition:.15s; }
+  .btn:hover { border-color:var(--blue); }
+  .btn.primary { background:var(--blue); border-color:var(--blue); }
+  .badge { background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:6px 14px; font-size:0.8rem; color:var(--green);
+    display:flex; align-items:center; gap:6px; }
+  .pulse { width:8px; height:8px; background:var(--green);
+    border-radius:50%; animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(1.3);} }
 
-  /* ── Header ─────────────────────────────────────────────────────── */
-  .header {
-    display        : flex;
-    align-items    : center;
-    justify-content: space-between;
-    margin-bottom  : 28px;
-    flex-wrap      : wrap;
-    gap            : 12px;
-  }
-  .header-left h1 {
-    font-size  : 1.6rem;
-    font-weight: 700;
-    color      : var(--text);
-  }
-  .header-left p {
-    color    : var(--muted);
-    font-size: 0.875rem;
-    margin-top: 4px;
-  }
-  .badge {
-    background   : var(--surface);
-    border       : 1px solid var(--border);
-    border-radius: 20px;
-    padding      : 6px 14px;
-    font-size    : 0.8rem;
-    color        : var(--green);
-    display      : flex;
-    align-items  : center;
-    gap          : 6px;
-  }
-  .pulse {
-    width           : 8px;
-    height          : 8px;
-    background      : var(--green);
-    border-radius   : 50%;
-    animation       : pulse 1.5s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1);   }
-    50%       { opacity: 0.4; transform: scale(1.3); }
-  }
+  /* Summary pills */
+  .summary-pills { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .pill { padding:5px 14px; border-radius:20px; font-size:0.8rem; font-weight:600; }
+  .pill.green{background:#052e16;color:var(--green);}
+  .pill.yellow{background:#2d1f00;color:var(--yellow);}
+  .pill.red{background:#2d0000;color:var(--red);}
+  .pill.gray{background:#1f2230;color:var(--gray);}
 
-  /* ── Grid layout ─────────────────────────────────────────────────── */
-  .grid-main {
-    display              : grid;
-    grid-template-columns: 1fr 320px;
-    gap                  : 20px;
-  }
-  @media (max-width: 900px) {
-    .grid-main { grid-template-columns: 1fr; }
-  }
+  /* Layout */
+  .grid-main { display:grid; grid-template-columns:1fr 340px; gap:20px; }
+  @media (max-width:900px){ .grid-main{grid-template-columns:1fr;} }
 
-  /* ── Cards ───────────────────────────────────────────────────────── */
-  .card {
-    background   : var(--surface);
-    border       : 1px solid var(--border);
-    border-radius: var(--radius);
-    padding      : 20px;
-  }
-  .card-title {
-    font-size    : 0.75rem;
-    font-weight  : 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color        : var(--muted);
-    margin-bottom: 16px;
-  }
+  /* Fleet */
+  .fleet-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:14px; margin-bottom:20px; }
+  .engine-card { background:var(--bg); border:2px solid var(--border);
+    border-radius:12px; padding:16px 12px; cursor:pointer; transition:.15s;
+    text-align:center; position:relative; overflow:hidden; }
+  .engine-card:hover { transform:translateY(-2px); }
+  .engine-card.active { box-shadow:0 0 0 2px var(--blue); }
+  .engine-card.healthy { border-color:var(--green); }
+  .engine-card.warning { border-color:var(--yellow); }
+  .engine-card.critical{ border-color:var(--red); animation:flash 1s infinite; }
+  .engine-card.broken  { border-color:var(--gray); opacity:0.65; }
+  @keyframes flash { 0%,100%{border-color:var(--red);} 50%{border-color:#7f1d1d;} }
 
-  /* ── Engine fleet grid ───────────────────────────────────────────── */
-  .fleet-grid {
-    display              : grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    gap                  : 12px;
-    margin-bottom        : 20px;
-  }
-  .engine-card {
-    background   : var(--bg);
-    border       : 2px solid var(--border);
-    border-radius: 10px;
-    padding      : 14px 12px;
-    cursor       : pointer;
-    transition   : border-color 0.2s, transform 0.15s;
-    text-align   : center;
-    position     : relative;
-  }
-  .engine-card:hover   { transform: translateY(-2px); }
-  .engine-card.active  { border-color: var(--blue) !important; }
-  .engine-card.healthy { border-color: var(--green); }
-  .engine-card.warning { border-color: var(--yellow); }
-  .engine-card.critical{ border-color: var(--red); }
+  .engine-icon { font-size:1.7rem; margin-bottom:6px; }
+  .engine-name { font-size:0.78rem; font-weight:700; color:var(--text); }
+  .engine-cycle { font-size:0.7rem; color:var(--muted); margin-top:3px; }
+  .engine-risk { font-size:1.15rem; font-weight:800; margin-top:6px; }
+  .engine-status-text { font-size:0.68rem; font-weight:700; margin-top:2px;
+    letter-spacing:0.04em; }
+  .healthy .engine-risk,.healthy .engine-status-text{color:var(--green);}
+  .warning .engine-risk,.warning .engine-status-text{color:var(--yellow);}
+  .critical .engine-risk,.critical .engine-status-text{color:var(--red);}
+  .broken .engine-risk,.broken .engine-status-text{color:var(--gray);}
 
-  .engine-icon { font-size: 1.6rem; margin-bottom: 6px; }
-  .engine-name { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
-  .engine-status-text {
-    font-size  : 0.7rem;
-    font-weight: 700;
-    margin-top : 4px;
-  }
-  .engine-risk {
-    font-size  : 1rem;
-    font-weight: 700;
-    margin-top : 2px;
-  }
-  .healthy .engine-status-text, .healthy .engine-risk { color: var(--green); }
-  .warning .engine-status-text, .warning .engine-risk { color: var(--yellow); }
-  .critical .engine-status-text,.critical .engine-risk{ color: var(--red); }
+  /* life bar */
+  .life-bar { height:4px; background:var(--border); border-radius:2px;
+    margin-top:10px; overflow:hidden; }
+  .life-fill { height:100%; transition:width .5s, background .5s; }
 
-  /* ── Gauge ───────────────────────────────────────────────────────── */
-  .gauge-wrap {
-    display        : flex;
-    flex-direction : column;
-    align-items    : center;
-    padding        : 10px 0;
-  }
-  .gauge-svg { width: 200px; height: 120px; }
-  .gauge-value {
-    font-size  : 2.4rem;
-    font-weight: 800;
-    margin-top : -8px;
-  }
-  .gauge-label {
-    font-size : 0.8rem;
-    color     : var(--muted);
-    margin-top: 4px;
-  }
-  .recommendation-box {
-    background   : var(--bg);
-    border       : 1px solid var(--border);
-    border-radius: 8px;
-    padding      : 12px;
-    font-size    : 0.82rem;
-    color        : var(--text);
-    margin-top   : 14px;
-    line-height  : 1.5;
-    text-align   : center;
-  }
+  .reset-btn { margin-top:10px; background:var(--gray); border:none;
+    color:#fff; padding:5px 10px; border-radius:6px; cursor:pointer;
+    font-size:0.7rem; font-weight:600; width:100%; }
 
-  /* ── Metrics row ─────────────────────────────────────────────────── */
-  .metrics-row {
-    display              : grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap                  : 12px;
-    margin-bottom        : 20px;
-  }
-  @media (max-width: 700px) {
-    .metrics-row { grid-template-columns: repeat(2,1fr); }
-  }
-  .metric-card {
-    background   : var(--surface);
-    border       : 1px solid var(--border);
-    border-radius: var(--radius);
-    padding      : 16px;
-    text-align   : center;
-  }
-  .metric-value {
-    font-size  : 1.6rem;
-    font-weight: 800;
-    color      : var(--blue);
-  }
-  .metric-label {
-    font-size : 0.72rem;
-    color     : var(--muted);
-    margin-top: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
+  .card-controls { display:flex; gap:6px; margin-top:10px; }
+  .mini-btn { flex:1; background:var(--surface); border:1px solid var(--border);
+    color:var(--text); padding:5px 4px; border-radius:6px; cursor:pointer;
+    font-size:0.68rem; font-weight:600; transition:.15s; }
+  .mini-btn:hover { border-color:var(--blue); }
+  .mini-btn.reset:hover { border-color:var(--gray); }
+  .engine-card.paused-engine { opacity:0.7; }
+  .engine-card.paused-engine::after { content:'⏸ PAUSED'; position:absolute;
+    top:6px; right:6px; font-size:0.55rem; color:var(--blue); font-weight:700; }
 
-  /* ── Chart ───────────────────────────────────────────────────────── */
-  .chart-wrap { position: relative; height: 220px; }
+  /* Cards */
+  .card { background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px; margin-bottom:20px; }
+  .card-title { font-size:0.75rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--muted); margin-bottom:16px; }
+  .chart-wrap { position:relative; height:240px; }
 
-  /* ── Sidebar ─────────────────────────────────────────────────────── */
-  .sidebar { display: flex; flex-direction: column; gap: 20px; }
+  /* Sidebar detail */
+  .gauge-wrap { display:flex; flex-direction:column; align-items:center; padding:6px 0; }
+  .gauge-svg { width:200px; height:110px; }
+  .gauge-value { font-size:2.4rem; font-weight:800; margin-top:-6px; }
+  .gauge-label { font-size:0.8rem; color:var(--muted); margin-top:2px; }
+  .status-indicator { display:flex; align-items:center; gap:10px; padding:12px;
+    border-radius:8px; font-weight:700; font-size:0.95rem; margin-bottom:14px;
+    justify-content:center; }
+  .status-indicator.HEALTHY{background:#052e16;color:var(--green);}
+  .status-indicator.WARNING{background:#2d1f00;color:var(--yellow);}
+  .status-indicator.CRITICAL{background:#2d0000;color:var(--red);}
+  .status-indicator.BROKEN{background:#1f2230;color:var(--gray);}
+  .recommendation-box { background:var(--bg); border:1px solid var(--border);
+    border-radius:8px; padding:12px; font-size:0.82rem; margin-top:14px;
+    line-height:1.5; text-align:center; }
+  .detail-meta { margin-top:12px; font-size:0.75rem; color:var(--muted);
+    text-align:center; line-height:1.7; }
 
-  /* ── Status indicator ────────────────────────────────────────────── */
-  .status-indicator {
-    display      : flex;
-    align-items  : center;
-    gap          : 10px;
-    padding      : 12px;
-    border-radius: 8px;
-    font-weight  : 600;
-    font-size    : 0.9rem;
-    margin-bottom: 12px;
-  }
-  .status-indicator.HEALTHY  { background: #052e16; color: var(--green); }
-  .status-indicator.WARNING  { background: #2d1f00; color: var(--yellow);}
-  .status-indicator.CRITICAL { background: #2d0000; color: var(--red);   }
-
-  /* ── Fleet summary pills ─────────────────────────────────────────── */
-  .summary-pills {
-    display: flex;
-    gap    : 8px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-  .pill {
-    padding      : 4px 12px;
-    border-radius: 20px;
-    font-size    : 0.78rem;
-    font-weight  : 600;
-  }
-  .pill.green  { background: #052e16; color: var(--green);  }
-  .pill.yellow { background: #2d1f00; color: var(--yellow); }
-  .pill.red    { background: #2d0000; color: var(--red);    }
-
-  /* ── Loader ──────────────────────────────────────────────────────── */
-  .loader {
-    text-align : center;
-    color      : var(--muted);
-    font-size  : 0.85rem;
-    padding    : 20px;
-  }
+  #event-log { font-size:0.78rem; color:var(--muted); max-height:240px;
+    overflow-y:auto; line-height:1.9; }
 </style>
 </head>
 <body>
 
-<!-- ── Header ──────────────────────────────────────────────────────────── -->
 <div class="header">
-  <div class="header-left">
-    <h1>⚙️ Predictive Maintenance Dashboard</h1>
-    <p>NASA C-MAPSS Turbofan Engine Fleet — Real-time Health Monitoring</p>
-  </div>
-  <div class="badge">
-    <div class="pulse"></div>
-    Live Monitoring
-  </div>
-</div>
-
-<!-- ── Model metrics row ───────────────────────────────────────────────── -->
-<div class="metrics-row">
-  <div class="metric-card">
-    <div class="metric-value" id="m-auc">—</div>
-    <div class="metric-label">ROC-AUC</div>
-  </div>
-  <div class="metric-card">
-    <div class="metric-value" id="m-recall">—</div>
-    <div class="metric-label">Failure Recall</div>
-  </div>
-  <div class="metric-card">
-    <div class="metric-value" id="m-precision">—</div>
-    <div class="metric-label">Precision</div>
-  </div>
-  <div class="metric-card">
-    <div class="metric-value" id="m-engines">10</div>
-    <div class="metric-label">Engines Monitored</div>
-  </div>
-</div>
-
-<!-- ── Main grid ───────────────────────────────────────────────────────── -->
-<div class="grid-main">
-
-  <!-- Left column -->
   <div>
-    <!-- Fleet summary pills -->
-    <div class="summary-pills">
-      <div class="pill green"  id="pill-healthy">● 0 Healthy</div>
-      <div class="pill yellow" id="pill-warning">● 0 Warning</div>
-      <div class="pill red"    id="pill-critical">● 0 Critical</div>
-    </div>
+    <h1>⚙️ Predictive Maintenance — Live Fleet</h1>
+    <p>10 turbofan engines aging in real time · model warns ~30 cycles before failure</p>
+  </div>
+  <div class="controls">
+    <div class="badge"><div class="pulse"></div> Live</div>
+    <button class="btn" id="pause-btn" onclick="togglePause()">⏸ Pause</button>
+    <button class="btn primary" onclick="resetAll()">↻ Reset All</button>
+  </div>
+</div>
 
-    <!-- Engine fleet cards -->
-    <div class="fleet-grid" id="fleet-grid">
-      <div class="loader">Loading engines...</div>
-    </div>
+<div class="summary-pills">
+  <div class="pill green"  id="pill-healthy">● 0 Healthy</div>
+  <div class="pill yellow" id="pill-warning">● 0 Warning</div>
+  <div class="pill red"    id="pill-critical">● 0 Critical</div>
+  <div class="pill gray"   id="pill-broken">● 0 Broken</div>
+</div>
 
-    <!-- Sensor trend chart -->
+<div class="grid-main">
+  <div>
+    <div class="fleet-grid" id="fleet-grid"></div>
     <div class="card">
-      <div class="card-title" id="chart-title">Sensor Trend — select an engine</div>
-      <div class="chart-wrap">
-        <canvas id="sensor-chart"></canvas>
-      </div>
+      <div class="card-title" id="chart-title">Sensor Trend</div>
+      <div class="chart-wrap"><canvas id="sensor-chart"></canvas></div>
     </div>
   </div>
 
-  <!-- Right sidebar -->
-  <div class="sidebar">
-
-    <!-- Selected engine detail -->
+  <div>
     <div class="card">
       <div class="card-title">Selected Engine</div>
-      <div id="engine-detail">
-        <div class="loader">Click an engine card to inspect it</div>
-      </div>
+      <div id="engine-detail"><div style="color:var(--muted);text-align:center;padding:20px;">Click an engine to inspect</div></div>
     </div>
-
-    <!-- Fleet health log -->
     <div class="card">
       <div class="card-title">Event Log</div>
-      <div id="event-log" style="font-size:0.78rem; color:var(--muted); max-height:280px; overflow-y:auto; line-height:2;">
-        Waiting for data...
-      </div>
+      <div id="event-log">Waiting for events...</div>
     </div>
-
   </div>
 </div>
 
 <script>
-// ── Config ────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  CONFIG
+// ─────────────────────────────────────────────────────────────────────────────
 const API        = 'http://localhost:8000'
-const ENGINES    = Array.from({length: 10}, (_, i) => `ENGINE-${String(i+1).padStart(2,'0')}`)
-const REFRESH_MS = 10000   // auto-refresh every 10 seconds
+const TICK_MS     = 5000          // one cycle every 5 seconds
+const N_ENGINES   = 10
+const WARN_LEAD    = 30           // model should warn ~30 cycles before failure
 
-// engine states simulated: first 5 engines are "early" (healthy),
-// last 5 gradually approach failure so the dashboard shows variety
-const ENGINE_PROFILES = {
-  'ENGINE-01': { mode: 'early',  cycles: 30 },
-  'ENGINE-02': { mode: 'early',  cycles: 25 },
-  'ENGINE-03': { mode: 'early',  cycles: 20 },
-  'ENGINE-04': { mode: 'late',   cycles: 10 },
-  'ENGINE-05': { mode: 'late',   cycles: 20 },
-  'ENGINE-06': { mode: 'early',  cycles: 35 },
-  'ENGINE-07': { mode: 'late',   cycles: 5  },
-  'ENGINE-08': { mode: 'early',  cycles: 40 },
-  'ENGINE-09': { mode: 'late',   cycles: 15 },
-  'ENGINE-10': { mode: 'early',  cycles: 45 },
-}
+// real sensor baselines from NASA training data
+const HEALTHY = {s2:642.374,s3:1586.916,s4:1402.679,s7:553.963,s8:2388.056,s9:9057.007,s11:47.35,s12:521.918,s13:2388.055,s14:8138.291,s15:8.418,s17:392.256,s20:38.933,s21:23.36}
+const FAILURE = {s2:643.649,s3:1602.087,s4:1428.692,s7:551.518,s8:2388.23,s9:9097.555,s11:48.134,s12:519.842,s13:2388.231,s14:8166.549,s15:8.52,s17:396.202,s20:38.449,s21:23.07}
+const SENSORS = Object.keys(HEALTHY)
 
-// ── State ─────────────────────────────────────────────────────────────────────
-let fleetData     = {}
-let selectedEngine = 'ENGINE-01'
-let sensorChart   = null
-let logLines      = []
+// ─────────────────────────────────────────────────────────────────────────────
+//  ENGINE STATE
+// ─────────────────────────────────────────────────────────────────────────────
+// each engine has its own lifespan, current cycle, history, status
+// each engine gets a different pre-aged starting point
+// so the fleet immediately shows a mix of young and old engines
+const PRESET_STARTS = [5, 45, 30, 70, 55, 15, 80, 40, 60, 20]
 
-// ── Fetch model metrics once ──────────────────────────────────────────────────
-async function loadMetrics() {
-  try {
-    const r = await fetch(`${API}/metrics`)
-    const m = await r.json()
-    document.getElementById('m-auc').textContent       = m.roc_auc
-    document.getElementById('m-recall').textContent    = m.recall_near_failure
-    document.getElementById('m-precision').textContent = m.precision_near_failure
-  } catch(e) { console.warn('metrics fetch failed', e) }
-}
-
-// ── Fetch one engine prediction ───────────────────────────────────────────────
-async function fetchEngine(engineId) {
-  const p = ENGINE_PROFILES[engineId]
-  const url = `${API}/demo/${p.mode}?cycles=${p.cycles}`
-  try {
-    const r   = await fetch(url)
-    const data = await r.json()
-    return { ...data, engine_id: engineId }
-  } catch(e) {
-    return { engine_id: engineId, status: 'HEALTHY', risk_score: 0,
-             recommendation: 'API unreachable', cycles_of_data: 0 }
+function makeEngine(i) {
+  const lifespan = 80 + Math.floor(Math.random()*40)  // 80–120 cycles
+  return {
+    id        : `ENGINE-${String(i+1).padStart(2,'0')}`,
+    lifespan  : lifespan,
+    cycle     : PRESET_STARTS[i] || 10,   // each engine starts at a different age
+    history   : [],
+    risk      : 0,
+    status    : 'HEALTHY',
+    recommendation : 'Engine operating normally.',
+    broken    : false,
+    paused    : false,
   }
 }
 
-// ── Fetch all engines ─────────────────────────────────────────────────────────
-async function refreshFleet() {
-  const results = await Promise.all(ENGINES.map(fetchEngine))
-  results.forEach(r => { fleetData[r.engine_id] = r })
-  renderFleet()
-  renderSummaryPills()
-  updateEventLog(results)
-  renderEngineDetail(fleetData[selectedEngine])
+let engines        = Array.from({length:N_ENGINES}, (_,i)=>makeEngine(i))
+let selectedId     = engines[0].id
+let paused         = false
+let sensorChart    = null
+let logLines       = []
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  GENERATE ONE SENSOR READING for a given engine at its current cycle
+//  As cycle approaches lifespan, values move from HEALTHY → FAILURE.
+// ─────────────────────────────────────────────────────────────────────────────
+function generateReading(engine) {
+  // progress 0 → 1 across the engine's life, but degradation accelerates
+  // near the end (quadratic curve = slow start, fast finish)
+  // L = fraction of life used (0 = new, 1 = at breaking point)
+  const L = engine.cycle / engine.lifespan
+
+  // degradation curve. progress reaches 1.0 (full failure level) at ~82% of
+  // life, then OVERSHOOTS past it as the engine nears its breaking point.
+  // this gives: healthy early → WARNING in the back third → CRITICAL near end.
+  const progress = Math.pow(L / 0.82, 3)   // can exceed 1.0 (overshoot)
+
+  const reading = {}
+  for (const s of SENSORS) {
+    const lo = HEALTHY[s], hi = FAILURE[s]
+    // progress can exceed 1, so sensors push PAST the failure baseline
+    const base = lo + (hi - lo) * progress
+    // small random jitter so it looks like live hardware
+    const jitter = (hi - lo) * 0.08 * (Math.random() - 0.5)
+    reading[s] = +(base + jitter).toFixed(4)
+  }
+  return reading
 }
 
-// ── Render fleet cards ────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  ADVANCE all engines one cycle, then ask the model for verdicts
+// ─────────────────────────────────────────────────────────────────────────────
+async function tick() {
+  if (paused) return
+
+  const calls = []
+  for (const e of engines) {
+    if (e.broken) continue
+    if (e.paused) continue   // this specific engine is frozen
+
+    // advance one cycle, append new reading
+    e.cycle += 1
+    const reading = generateReading(e)
+    e.history.push(reading)
+    if (e.history.length > 30) e.history.shift()   // keep last 30
+
+    // if engine reached its lifespan → it breaks
+    if (e.cycle >= e.lifespan) {
+      e.broken = true
+      e.status = 'BROKEN'
+      e.risk   = 1
+      e.recommendation = 'Engine has failed. Manual reset required.'
+      addLog(e.id, 'BROKEN', 100, e.cycle)
+      continue
+    }
+
+    // ask the REAL model for this engine's risk
+    calls.push(
+      fetch(`${API}/predict`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ engine_id:e.id, sensor_history:e.history })
+      })
+      .then(r=>r.json())
+      .then(res=>{
+        const prevStatus = e.status
+        e.risk = res.risk_score
+        e.status = res.status
+        e.recommendation = res.recommendation
+        // log when an engine first crosses into WARNING or CRITICAL
+        if (res.status !== prevStatus && (res.status==='WARNING'||res.status==='CRITICAL')) {
+          addLog(e.id, res.status, Math.round(res.risk_score*100), e.cycle)
+        }
+      })
+      .catch(()=>{ /* API unreachable — leave previous state */ })
+    )
+  }
+
+  await Promise.all(calls)
+  render()
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────────────────────────────────────
+function statusClass(s){
+  if(s==='BROKEN')return'broken'; if(s==='CRITICAL')return'critical'
+  if(s==='WARNING')return'warning'; return'healthy'
+}
+function statusColor(s){
+  if(s==='BROKEN')return'#6b7280'; if(s==='CRITICAL')return'#ef4444'
+  if(s==='WARNING')return'#f59e0b'; return'#22c55e'
+}
+function statusIcon(s){
+  if(s==='BROKEN')return'⚫'; if(s==='CRITICAL')return'🔴'
+  if(s==='WARNING')return'🟡'; return'🟢'
+}
+
+function render() {
+  renderFleet(); renderPills(); renderDetail()
+}
+
 function renderFleet() {
   const grid = document.getElementById('fleet-grid')
   grid.innerHTML = ''
-  ENGINES.forEach(id => {
-    const d   = fleetData[id] || {}
-    const cls = statusClass(d.status)
-    const pct = Math.round((d.risk_score || 0) * 100)
+  for (const e of engines) {
+    const cls = statusClass(e.status)
+    const pct = Math.round(e.risk*100)
+    const lifePct = Math.min(100, Math.round(e.cycle/e.lifespan*100))
     const div = document.createElement('div')
-    div.className = `engine-card ${cls} ${id === selectedEngine ? 'active' : ''}`
+    div.className = `engine-card ${cls} ${e.id===selectedId?'active':''} ${e.paused?'paused-engine':''}`
+    div.onclick = ()=>{ selectedId=e.id; render(); renderChart() }
     div.innerHTML = `
-      <div class="engine-icon">${engineIcon(d.status)}</div>
-      <div class="engine-name">${id}</div>
+      <div class="engine-icon">${statusIcon(e.status)}</div>
+      <div class="engine-name">${e.id}</div>
+      <div class="engine-cycle">cycle ${e.cycle} / ${e.lifespan}</div>
       <div class="engine-risk">${pct}%</div>
-      <div class="engine-status-text">${d.status || '...'}</div>
+      <div class="engine-status-text">${e.status}</div>
+      <div class="life-bar"><div class="life-fill" style="width:${lifePct}%;background:${statusColor(e.status)}"></div></div>
+      <div class="card-controls">
+        ${e.broken
+          ? `<button class="mini-btn reset" onclick="event.stopPropagation();resetEngine('${e.id}')">↻ Reset</button>`
+          : `<button class="mini-btn" onclick="event.stopPropagation();toggleEnginePause('${e.id}')">${e.paused ? '▶ Resume' : '⏸ Pause'}</button>
+             <button class="mini-btn reset" onclick="event.stopPropagation();resetEngine('${e.id}')">↻ Reset</button>`
+        }
+      </div>
     `
-    div.onclick = () => selectEngine(id)
     grid.appendChild(div)
-  })
+  }
 }
 
-// ── Render summary pills ──────────────────────────────────────────────────────
-function renderSummaryPills() {
-  let h=0, w=0, c=0
-  Object.values(fleetData).forEach(d => {
-    if (d.status === 'HEALTHY')   h++
-    else if (d.status === 'WARNING')  w++
-    else if (d.status === 'CRITICAL') c++
-  })
-  document.getElementById('pill-healthy').textContent  = `● ${h} Healthy`
-  document.getElementById('pill-warning').textContent  = `● ${w} Warning`
-  document.getElementById('pill-critical').textContent = `● ${c} Critical`
+function renderPills() {
+  let h=0,w=0,c=0,b=0
+  for(const e of engines){
+    if(e.status==='HEALTHY')h++; else if(e.status==='WARNING')w++
+    else if(e.status==='CRITICAL')c++; else if(e.status==='BROKEN')b++
+  }
+  document.getElementById('pill-healthy').textContent =`● ${h} Healthy`
+  document.getElementById('pill-warning').textContent =`● ${w} Warning`
+  document.getElementById('pill-critical').textContent=`● ${c} Critical`
+  document.getElementById('pill-broken').textContent  =`● ${b} Broken`
 }
 
-// ── Select engine ─────────────────────────────────────────────────────────────
-function selectEngine(id) {
-  selectedEngine = id
-  renderFleet()
-  renderEngineDetail(fleetData[id])
-  renderSensorChart(id)
+function buildGauge(pct,color){
+  const r=80,cx=100,cy=100,start=Math.PI,end=2*Math.PI
+  const angle=start+(pct/100)*Math.PI
+  const x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start)
+  const x2=cx+r*Math.cos(end),  y2=cy+r*Math.sin(end)
+  const x3=cx+r*Math.cos(angle),y3=cy+r*Math.sin(angle)
+  const large=pct>50?1:0
+  return `<svg viewBox="0 0 200 110" class="gauge-svg">
+    <path d="M ${x1} ${y1} A ${r} ${r} 0 1 1 ${x2} ${y2}" fill="none" stroke="#2a2d3e" stroke-width="14" stroke-linecap="round"/>
+    <path d="M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x3} ${y3}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"/>
+  </svg>`
 }
 
-// ── Render engine detail panel ────────────────────────────────────────────────
-function renderEngineDetail(d) {
-  if (!d) return
-  const pct = Math.round((d.risk_score || 0) * 100)
-  const cls = statusClass(d.status)
-  const col = statusColor(d.status)
-
+function renderDetail() {
+  const e = engines.find(x=>x.id===selectedId)
+  if(!e) return
+  const pct=Math.round(e.risk*100), col=statusColor(e.status)
+  const cyclesLeft = Math.max(0, e.lifespan - e.cycle)
   document.getElementById('engine-detail').innerHTML = `
-    <div class="status-indicator ${d.status}">
-      ${engineIcon(d.status)} ${d.engine_id}
-    </div>
+    <div class="status-indicator ${e.status}">${statusIcon(e.status)} ${e.id} — ${e.status}</div>
     <div class="gauge-wrap">
-      ${buildGaugeSVG(pct, col)}
+      ${buildGauge(pct,col)}
       <div class="gauge-value" style="color:${col}">${pct}%</div>
       <div class="gauge-label">Risk Score</div>
     </div>
-    <div class="recommendation-box">
-      💬 ${d.recommendation}
-    </div>
-    <div style="margin-top:12px; font-size:0.75rem; color:var(--muted); text-align:center;">
-      Based on ${d.cycles_of_data} cycles of sensor data
+    <div class="recommendation-box">💬 ${e.recommendation}</div>
+    <div class="detail-meta">
+      Current cycle: <b>${e.cycle}</b> of ~${e.lifespan}<br/>
+      ${e.broken ? 'Status: <b>FAILED</b>' : `Estimated cycles remaining: <b>${cyclesLeft}</b>`}
     </div>
   `
 }
 
-// ── Build SVG gauge arc ───────────────────────────────────────────────────────
-function buildGaugeSVG(pct, color) {
-  const r    = 80
-  const cx   = 100, cy = 100
-  const start = Math.PI        // 180°  (left)
-  const end   = 2 * Math.PI   // 360°  (right)
-  const angle = start + (pct / 100) * Math.PI
-
-  const x1 = cx + r * Math.cos(start)
-  const y1 = cy + r * Math.sin(start)
-  const x2 = cx + r * Math.cos(end)
-  const y2 = cy + r * Math.sin(end)
-  const x3 = cx + r * Math.cos(angle)
-  const y3 = cy + r * Math.sin(angle)
-
-  const largeArc = pct > 50 ? 1 : 0
-
-  return `
-  <svg viewBox="0 0 200 110" class="gauge-svg">
-    <!-- background track -->
-    <path d="M ${x1} ${y1} A ${r} ${r} 0 1 1 ${x2} ${y2}"
-          fill="none" stroke="#2a2d3e" stroke-width="14" stroke-linecap="round"/>
-    <!-- filled arc -->
-    <path d="M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x3} ${y3}"
-          fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"/>
-  </svg>`
-}
-
-// ── Render sensor trend chart ─────────────────────────────────────────────────
-async function renderSensorChart(engineId) {
+// ─────────────────────────────────────────────────────────────────────────────
+//  SENSOR CHART (selected engine's last 30 readings, 3 key sensors)
+// ─────────────────────────────────────────────────────────────────────────────
+function renderChart() {
+  const e = engines.find(x=>x.id===selectedId)
+  if(!e) return
   document.getElementById('chart-title').textContent =
-    `Sensor Trend — ${engineId} (s3 HPC temp · s11 pressure · s4 LPT temp)`
+    `Sensor Trend — ${e.id} (s3 HPC temp · s4 LPT temp · s11 pressure)`
 
-  // fetch raw data from the API
-  const p   = ENGINE_PROFILES[engineId]
-  const url = `${API}/demo/${p.mode}?cycles=${p.cycles}`
-
-  // We'll simulate a 30-point trend using the risk score as a proxy
-  // In a real deployment this would return per-cycle readings
-  const labels  = Array.from({length: 30}, (_, i) => `C${i+1}`)
-  const d       = fleetData[engineId] || {}
-  const risk    = d.risk_score || 0
-
-  // simulate degradation curves based on risk level
-  const base    = risk > 0.5 ? 0.7 : 0.3
-  const trend   = (i) => Math.min(1, base + (risk * i / 60) + (Math.random() * 0.04 - 0.02))
-
-  const s3Data  = labels.map((_, i) => +trend(i).toFixed(3))
-  const s11Data = labels.map((_, i) => +Math.min(1, trend(i) * 0.95).toFixed(3))
-  const s4Data  = labels.map((_, i) => +Math.min(1, trend(i) * 1.02).toFixed(3))
+  const labels = e.history.map((_,i)=>`c${e.cycle-e.history.length+i+1}`)
+  const norm = (s,v)=> (v-HEALTHY[s])/(FAILURE[s]-HEALTHY[s])  // 0=healthy 1=failure
+  const s3  = e.history.map(r=>+norm('s3',r.s3).toFixed(3))
+  const s4  = e.history.map(r=>+norm('s4',r.s4).toFixed(3))
+  const s11 = e.history.map(r=>+norm('s11',r.s11).toFixed(3))
 
   const ctx = document.getElementById('sensor-chart').getContext('2d')
-  if (sensorChart) sensorChart.destroy()
-
-  sensorChart = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [
-        { label: 's3 HPC Temp', data: s3Data,
-          borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.08)',
-          borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true },
-        { label: 's11 Pressure', data: s11Data,
-          borderColor: '#8b5cf6', backgroundColor: 'transparent',
-          borderWidth: 2, pointRadius: 0, tension: 0.4 },
-        { label: 's4 LPT Temp', data: s4Data,
-          borderColor: '#f59e0b', backgroundColor: 'transparent',
-          borderWidth: 2, pointRadius: 0, tension: 0.4 },
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      animation: { duration: 400 },
-      plugins: {
-        legend: { labels: { color: '#8892a4', font: { size: 11 } } },
-        tooltip: { mode: 'index', intersect: false }
-      },
-      scales: {
-        x: { ticks: { color: '#8892a4', font:{size:10} },
-             grid:  { color: '#1e2030' } },
-        y: { ticks: { color: '#8892a4', font:{size:10} },
-             grid:  { color: '#1e2030' },
-             min: 0, max: 1,
-             title: { display: true, text: 'normalised value', color:'#8892a4', font:{size:10} } }
+  if(sensorChart) sensorChart.destroy()
+  sensorChart = new Chart(ctx,{
+    type:'line',
+    data:{ labels, datasets:[
+      {label:'s3 HPC Temp',data:s3, borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.08)',borderWidth:2,pointRadius:0,tension:0.4,fill:true},
+      {label:'s4 LPT Temp',data:s4, borderColor:'#f59e0b',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.4},
+      {label:'s11 Pressure',data:s11,borderColor:'#8b5cf6',backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:0.4},
+    ]},
+    options:{ responsive:true,maintainAspectRatio:false,animation:{duration:300},
+      plugins:{legend:{labels:{color:'#8892a4',font:{size:11}}}},
+      scales:{
+        x:{ticks:{color:'#8892a4',font:{size:9}},grid:{color:'#1e2030'}},
+        y:{ticks:{color:'#8892a4',font:{size:10}},grid:{color:'#1e2030'},
+           min:-0.2,max:2.0,title:{display:true,text:'health (0=new, 1=failure)',color:'#8892a4',font:{size:10}}}
       }
     }
   })
 }
 
-// ── Event log ─────────────────────────────────────────────────────────────────
-function updateEventLog(results) {
-  const now = new Date().toLocaleTimeString()
-  results.forEach(r => {
-    if (r.status === 'CRITICAL' || r.status === 'WARNING') {
-      logLines.unshift(
-        `<span style="color:${statusColor(r.status)}">[${now}] ${r.engine_id} → ${r.status} (${Math.round(r.risk_score*100)}% risk)</span>`
-      )
-    }
-  })
-  if (logLines.length === 0) {
-    logLines = [`<span style="color:var(--green)">[${now}] All engines nominal</span>`]
-  }
-  logLines = logLines.slice(0, 30) // keep last 30 events
-  document.getElementById('event-log').innerHTML = logLines.join('<br/>')
+// ─────────────────────────────────────────────────────────────────────────────
+//  EVENT LOG
+// ─────────────────────────────────────────────────────────────────────────────
+function addLog(id,status,pct,cycle){
+  const now=new Date().toLocaleTimeString()
+  const col=statusColor(status)
+  const verb = status==='BROKEN' ? 'FAILED' : status
+  logLines.unshift(`<span style="color:${col}">[${now}] ${id} → ${verb} (${pct}% risk, cycle ${cycle})</span>`)
+  logLines=logLines.slice(0,40)
+  document.getElementById('event-log').innerHTML=logLines.join('<br/>')
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-function statusClass(s) {
-  if (s === 'CRITICAL') return 'critical'
-  if (s === 'WARNING')  return 'warning'
-  return 'healthy'
+// ─────────────────────────────────────────────────────────────────────────────
+//  CONTROLS
+// ─────────────────────────────────────────────────────────────────────────────
+function resetEngine(id){
+  const idx = engines.findIndex(e=>e.id===id)
+  const num = parseInt(id.split('-')[1])-1
+  engines[idx] = makeEngine(num)
+  engines[idx].cycle = 1
+  addLog(id,'HEALTHY',0,1)
+  render()
+  if(id===selectedId) renderChart()
 }
-function statusColor(s) {
-  if (s === 'CRITICAL') return '#ef4444'
-  if (s === 'WARNING')  return '#f59e0b'
-  return '#22c55e'
+function resetAll(){
+  engines = Array.from({length:N_ENGINES},(_,i)=>{const e=makeEngine(i);e.cycle=1;return e})
+  logLines=[]; document.getElementById('event-log').innerHTML='Fleet reset.'
+  render(); renderChart()
 }
-function engineIcon(s) {
-  if (s === 'CRITICAL') return '🔴'
-  if (s === 'WARNING')  return '🟡'
-  return '🟢'
+function togglePause(){
+  paused=!paused
+  document.getElementById('pause-btn').textContent = paused?'▶ Resume':'⏸ Pause'
+}
+function toggleEnginePause(id){
+  const e = engines.find(x=>x.id===id)
+  if(!e || e.broken) return
+  e.paused = !e.paused
+  render()
 }
 
-// ── Boot ──────────────────────────────────────────────────────────────────────
-async function init() {
-  await loadMetrics()
-  await refreshFleet()
-  renderSensorChart(selectedEngine)
-  setInterval(refreshFleet, REFRESH_MS)
-}
-
-init()
+// ─────────────────────────────────────────────────────────────────────────────
+//  BOOT
+// ─────────────────────────────────────────────────────────────────────────────
+render()
+renderChart()
+tick()
+setInterval(tick, TICK_MS)
 </script>
 </body>
 </html>

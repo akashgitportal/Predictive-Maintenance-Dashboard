@@ -67,7 +67,7 @@ def predict_health(sensor_history: list[dict]) -> dict:
     if risk_score >= 0.75:
         status         = "CRITICAL"
         recommendation = "Immediate maintenance required. Schedule shutdown now."
-    elif risk_score >= 0.45:
+    elif risk_score >= 0.40:
         status         = "WARNING"
         recommendation = "Elevated risk detected. Plan maintenance within 10 cycles."
     else:
